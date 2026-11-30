@@ -102,7 +102,7 @@ No MySQL Workbench (ou cliente MySQL), execute uma vez:
 
 > Rode com o cliente em UTF-8 para preservar acentos.
 
-**Primeiro acesso:** cadastre sua empresa + administrador na tela de cadastro do app. O código 2FA chega por e-mail (Brevo).
+**Primeiro acesso:** cadastre sua empresa + administrador na tela de cadastro do app. 
 
 #### Variáveis de ambiente
 
