@@ -1,0 +1,127 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>Histórico</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>Histórico</h1>
+          <p class="welcome-subtitle">Todas as entradas e saídas registradas na sua empresa.</p>
+        </div>
+      </div>
+
+      @if (notice()) {
+        <div class="state-notice" role="status">
+          <span>{{ notice() }}</span>
+          <button type="button" aria-label="Fechar aviso" (click)="dismissNotice()">×</button>
+        </div>
+      }
+
+      @if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+        </div>
+      }
+
+      <p class="results-label" role="status">{{ resultsLabel() }}</p>
+
+      @if (loading()) {
+        <div class="state-notice" role="status">Carregando o histórico da sua empresa...</div>
+      } @else if (movements().length === 0) {
+        <div class="catalog-empty">
+          <span class="catalog-empty-icon" aria-hidden="true">◻</span>
+          <p>Nenhuma movimentação registrada ainda.</p>
+        </div>
+      } @else {
+        <section class="history-panel" aria-label="Movimentações de estoque">
+          <div class="movement-list">
+            @for (movement of movements(); track movement.id) {
+              <article class="movement-row">
+                <span
+                  class="movement-icon"
+                  [class.movement-icon-entry]="movement.type === 'entry'"
+                  [class.movement-icon-exit]="movement.type === 'exit'"
+                >
+                  @if (movement.type === 'entry') {
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M10 16V4m-5 5 5-5 5 5" />
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M10 4v12m-5-5 5 5 5-5" />
+                    </svg>
+                  }
+                </span>
+                <div class="movement-description">
+                  <strong
+                    >{{ movement.detail }} <span>{{ movement.item_nome ?? 'Item' }}</span></strong
+                  >
+                  <span>{{ movement.actor }}</span>
+                  <span>{{ movement.time }} · {{ movement.date }}</span>
+                </div>
+                <span
+                  class="movement-quantity"
+                  [class.quantity-entry]="movement.type === 'entry'"
+                  [class.quantity-exit]="movement.type === 'exit'"
+                >
+                  <span class="quantity-sign" aria-hidden="true">
+                    {{ movement.type === 'entry' ? '+' : '−' }}
+                  </span>
+                  <strong>{{ movement.quantidade }}</strong>
+                  <span class="quantity-unit">
+                    {{ movement.quantidade === 1 ? 'unidade' : 'unidades' }}
+                  </span>
+                </span>
+              </article>
+            }
+          </div>
+
+          @if (totalPages() > 1) {
+            <nav class="pagination" aria-label="Paginação do histórico">
+              <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
+                Anterior
+              </button>
+              <span>Página {{ page() }} de {{ totalPages() }}</span>
+              <button
+                type="button"
+                [disabled]="page() >= totalPages()"
+                (click)="goToPage(page() + 1)"
+              >
+                Próxima
+              </button>
+            </nav>
+          }
+        </section>
+      }
+
+    </div>
+  </main>
+</div>

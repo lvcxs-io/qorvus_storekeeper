@@ -1,0 +1,100 @@
+<div class="notification-menu">
+  <button
+    class="notification-trigger"
+    type="button"
+    aria-label="Notificações"
+    [attr.aria-expanded]="open()"
+    aria-haspopup="menu"
+    (click)="toggle()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" />
+    </svg>
+    @if (total() > 0) {
+      <span class="notification-count">{{ total() > 99 ? '99+' : total() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="notification-dropdown" role="menu" aria-label="Notificações">
+      <div class="notification-head">
+        <strong>Notificações</strong>
+      </div>
+
+      <div class="notification-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'equipe'"
+          [class.active]="tab() === 'equipe'"
+          (click)="selectTab('equipe')"
+        >
+          Equipe ({{ teamActivity().length }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'estoque'"
+          [class.active]="tab() === 'estoque'"
+          (click)="selectTab('estoque')"
+        >
+          Estoque ({{ lowStockTotal() }})
+        </button>
+      </div>
+
+      @if (loading()) {
+        <div class="notification-empty">Carregando notificações...</div>
+      } @else if (tab() === 'equipe') {
+        @if (teamError() && teamDisplay().length === 0) {
+          <div class="notification-empty">{{ teamError() }}</div>
+        } @else if (teamDisplay().length === 0) {
+          <div class="notification-empty">Nenhuma movimentação de outros usuários.</div>
+        } @else {
+          <ul class="notification-list">
+            @for (activity of teamDisplay(); track activity.id) {
+              <li class="notification-item">
+                <span
+                  class="notification-alert-icon"
+                  [class.entry]="activity.tipo === 'ENTRADA'"
+                  [class.exit]="activity.tipo === 'SAIDA'"
+                  aria-hidden="true"
+                >
+                  {{ activity.tipo === 'ENTRADA' ? '+' : '−' }}
+                </span>
+                <span class="notification-item-copy">
+                  <strong>{{ activity.usuario ?? 'Equipe' }}</strong>
+                  <span>{{ activity.detail }}</span>
+                  <span class="notification-time">{{ activity.when }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      } @else {
+        @if (lowStockItems().length === 0) {
+          <div class="notification-empty">Nenhum item com estoque baixo.</div>
+        } @else {
+          <ul class="notification-list">
+            @for (item of lowStockItems(); track item.id) {
+              <li class="notification-item">
+                <span class="notification-alert-icon" aria-hidden="true">!</span>
+                <span class="notification-item-copy">
+                  <strong>{{ item.nome }}</strong>
+                  <span>{{ item.quantidade }} un. · mínimo {{ item.limite_minimo }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+          <a
+            class="notification-footer"
+            [routerLink]="['/catalogo']"
+            [queryParams]="{ estoque_baixo: 'true' }"
+            (click)="close()"
+          >
+            Ver todos
+          </a>
+        }
+      }
+    </div>
+  }
+</div>

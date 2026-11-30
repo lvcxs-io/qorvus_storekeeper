@@ -1,0 +1,289 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>Visão geral</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-notification-menu />
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>Olá, {{ firstName() }}!</h1>
+          <p class="welcome-subtitle">Aqui está o resumo do que está acontecendo no seu estoque.</p>
+        </div>
+        <div class="period-group" role="group" aria-label="Período do resumo">
+          @for (option of periodOptions; track option) {
+            <button
+              class="period-button"
+              type="button"
+              [class.period-button-active]="period() === option"
+              [attr.aria-pressed]="period() === option"
+              (click)="setPeriod(option)"
+            >
+              {{ option }} dias
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="state-notice" role="status">Carregando os dados da sua empresa...</div>
+      }
+
+      <section class="metric-grid" aria-label="Resumo do estoque">
+        <article class="metric-card">
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16v13H4zM8 4h8v3M8 11h8m-8 4h5" />
+            </svg>
+          </div>
+          <div class="metric-copy">
+            <span class="metric-label">Total de itens</span>
+            <strong>{{ summary()?.total_itens ?? '—' }}</strong>
+            <span class="metric-detail">ativos no catálogo</span>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon metric-icon-entry">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+          </div>
+          <div class="metric-copy">
+            <span class="metric-label">Entradas <span>({{ periodLabel() }})</span></span>
+            <strong>{{ summary()?.entradas_periodo ?? '—' }}</strong>
+            <span class="metric-detail">unidades recebidas</span>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon metric-icon-exit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m6-6-6 6-6-6" /></svg>
+          </div>
+          <div class="metric-copy">
+            <span class="metric-label">Saídas <span>({{ periodLabel() }})</span></span>
+            <strong>{{ summary()?.saidas_periodo ?? '—' }}</strong>
+            <span class="metric-detail">unidades vendidas</span>
+          </div>
+        </article>
+        <article class="metric-card metric-card-alert">
+          <div class="metric-icon metric-icon-alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 8v5m0 3h.01M10.3 4.8 2.9 18a1.5 1.5 0 0 0 1.3 2.2h15.6a1.5 1.5 0 0 0 1.3-2.2L13.7 4.8a2 2 0 0 0-3.4 0Z"
+              />
+            </svg>
+          </div>
+          <div class="metric-copy">
+            <span class="metric-label">Estoque baixo</span>
+            <strong>{{ summary()?.itens_estoque_baixo ?? '—' }}</strong>
+            <span class="metric-detail">itens precisam de atenção</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="insights-grid" aria-label="Análises do estoque">
+        <article class="panel movement-chart">
+          <div class="panel-heading">
+            <div>
+              <h2>Movimentações</h2>
+              <p>Entradas e saídas por semana</p>
+            </div>
+            <button class="text-action" type="button" (click)="openReport()">
+              Ver relatório
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+            </button>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot legend-in"></i>Entradas</span>
+            <span><i class="legend-dot legend-out"></i>Saídas</span>
+            <span class="chart-unit">unidades</span>
+          </div>
+          <div class="chart-scroll">
+            <svg
+              class="chart-svg chart-weekly"
+              viewBox="0 0 680 205"
+              role="img"
+              aria-labelledby="chart-title chart-description"
+            >
+              <title id="chart-title">{{ chartTitle() }}</title>
+              <desc id="chart-description">
+                Gráfico de barras agrupadas por semana comparando entradas e saídas do estoque.
+              </desc>
+              <g class="chart-grid">
+                <path d="M48 34H665M48 73H665M48 112H665M48 152H665" />
+              </g>
+              <g class="chart-y-labels">
+                <text x="12" y="38">{{ chartScale() }}</text>
+                <text x="12" y="77">{{ (chartScale() * 0.67).toFixed(0) }}</text>
+                <text x="12" y="116">{{ (chartScale() * 0.33).toFixed(0) }}</text>
+                <text x="12" y="156">0</text>
+              </g>
+              <g class="chart-bar-group">
+                @for (bar of barSeries(); track bar.start) {
+                  <g class="chart-bar">
+                    <title>
+                      Semana {{ bar.label }}: {{ bar.entradas }} entradas,
+                      {{ bar.saidas }} saídas
+                    </title>
+                    @if (bar.outHeight > 0) {
+                      <rect
+                        class="bar-segment bar-out"
+                        [attr.x]="bar.outX"
+                        [attr.y]="bar.outY"
+                        [attr.width]="bar.width"
+                        [attr.height]="bar.outHeight"
+                        rx="4"
+                      />
+                    }
+                    @if (bar.inHeight > 0) {
+                      <rect
+                        class="bar-segment bar-in"
+                        [attr.x]="bar.inX"
+                        [attr.y]="bar.inY"
+                        [attr.width]="bar.width"
+                        [attr.height]="bar.inHeight"
+                        rx="4"
+                      />
+                    }
+                    @if (bar.total > 0) {
+                      <text
+                        class="bar-value"
+                        [attr.x]="bar.center"
+                        [attr.y]="Math.min(bar.inY, bar.outY) - 6"
+                      >
+                        {{ bar.total }}
+                      </text>
+                    }
+                  </g>
+                }
+              </g>
+              @for (bar of barSeries(); track bar.start; let i = $index) {
+                <text class="chart-x-label" [attr.x]="bar.center" y="178">
+                  {{ chartDates()[i] }}
+                </text>
+              }
+            </svg>
+          </div>
+        </article>
+
+        <article class="panel low-stock-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Estoque baixo</h2>
+              <p>Itens chegando ao limite mínimo</p>
+            </div>
+            <span class="stock-count">{{ summary()?.itens_estoque_baixo ?? 0 }} itens</span>
+          </div>
+          <ul class="stock-list">
+            @for (item of lowStockItems(); track item.id) {
+              <li class="stock-item">
+                <div class="stock-item-name">
+                  <span class="stock-alert-icon" aria-hidden="true">!</span>
+                  <span class="stock-name">{{ item.nome }}</span>
+                </div>
+                <div class="stock-amount">
+                  <span>{{ item.quantidade }} {{ item.unit }}</span>
+                  <span class="stock-meter" aria-hidden="true"
+                    ><i [style.width.%]="item.level"></i
+                  ></span>
+                </div>
+              </li>
+            }
+            @if (!loading() && lowStockItems().length === 0) {
+              <li class="stock-empty">Nenhum item abaixo do estoque mínimo.</li>
+            }
+          </ul>
+          <button
+            class="panel-footer-link"
+            type="button"
+            (click)="reviewLowStock()"
+          >
+            Revisar itens
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+          </button>
+        </article>
+      </section>
+
+      <section class="panel recent-panel" aria-labelledby="recent-title">
+        <div class="panel-heading recent-heading">
+          <div>
+            <h2 id="recent-title">Movimentações recentes</h2>
+            <p>As últimas atualizações feitas no seu estoque</p>
+          </div>
+          <button class="text-action" type="button" (click)="openHistory()">
+            Ver histórico
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+          </button>
+        </div>
+        <div class="movement-list">
+          @for (movement of recentMovements(); track movement.id) {
+            <article class="movement-row">
+              <span
+                class="movement-icon"
+                [class.movement-icon-entry]="movement.type === 'entry'"
+                [class.movement-icon-exit]="movement.type === 'exit'"
+              >
+                @if (movement.type === 'entry') {
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 4v12m-5-5 5 5 5-5" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 16V4m-5 5 5-5 5 5" />
+                  </svg>
+                }
+              </span>
+              <div class="movement-description">
+                <strong
+                  >{{ movement.detail }} <span>{{ movement.item }}</span></strong
+                >
+                <span>{{ movement.actor }}</span>
+                <span>{{ movement.time }} · {{ movement.date }}</span>
+              </div>
+              <span
+                class="movement-quantity"
+                [class.quantity-entry]="movement.type === 'entry'"
+                [class.quantity-exit]="movement.type === 'exit'"
+                >{{ movement.quantity }}</span
+              >
+            </article>
+          }
+          @if (!loading() && recentMovements().length === 0) {
+            <p class="stock-empty">Nenhuma movimentação registrada ainda.</p>
+          }
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>

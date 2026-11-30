@@ -1,0 +1,293 @@
+:host {
+  display: contents;
+}
+
+.sidebar {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  min-height: 620px;
+  flex-direction: column;
+  padding: 24px 16px 14px;
+  background: #111111;
+  color: #f5f5f5;
+}
+
+.brand {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px 6px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.brand-mark img {
+  width: 27px;
+  height: 27px;
+  object-fit: cover;
+  object-position: center 43%;
+}
+
+.brand-name {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-name > span {
+  color: #737373;
+}
+
+.workspace-switcher {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 9px;
+  border: 1px solid #ffffff15;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+.workspace-avatar,
+.avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.workspace-avatar {
+  width: 34px;
+  height: 34px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 15px;
+}
+
+.workspace-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.workspace-copy,
+.account-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.workspace-label,
+.nav-heading {
+  color: #a3a3a3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.workspace-name {
+  overflow: hidden;
+  color: #f5f5f5;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-switcher > svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #a3a3a3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.nav-heading {
+  margin: 29px 10px 10px;
+}
+
+.primary-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  width: 100%;
+  min-height: 43px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #d4d4d4;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 130ms ease,
+    color 130ms ease;
+  text-decoration: none;
+}
+
+.nav-item > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.nav-item > span {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 520;
+}
+
+.nav-item:hover {
+  background: #ffffff0d;
+  color: #fff;
+}
+
+.nav-item-active,
+.nav-item-active:hover {
+  background: #ffffff;
+  color: #111111;
+}
+
+.nav-item-active > span {
+  font-weight: 700;
+}
+
+.sidebar-spacer {
+  flex: 1;
+  min-height: 24px;
+}
+
+.team-heading {
+  margin-top: 0;
+}
+
+.team-link {
+  margin-bottom: 14px;
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 4px 2px;
+  border-top: 1px solid #ffffff18;
+}
+
+.avatar-small {
+  width: 34px;
+  height: 34px;
+  background: #e5e5e5;
+  color: #111111;
+  font-size: 14px;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account-copy strong {
+  color: #f5f5f5;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.account-copy > span {
+  color: #a3a3a3;
+  font-size: 12px;
+}
+
+.sign-out {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a3a3a3;
+  cursor: pointer;
+}
+
+.sign-out:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+
+.sign-out svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.mobile-scrim {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .sidebar {
+    position: fixed;
+    z-index: 6;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(290px, calc(100vw - 56px));
+    height: 100dvh;
+    min-height: 0;
+    transform: translateX(-102%);
+    transition: transform 180ms ease;
+  }
+
+  .sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .mobile-scrim {
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: #11111180;
+    cursor: pointer;
+  }
+}

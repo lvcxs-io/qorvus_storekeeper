@@ -1,0 +1,336 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <a routerLink="/catalogo">Catálogo</a>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>{{ isEdit() ? 'Editar item' : 'Novo item' }}</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>{{ isEdit() ? 'Editar item' : 'Cadastrar item' }}</h1>
+          <p class="welcome-subtitle">
+            {{
+              isEdit()
+                ? 'Atualize as informações do item e salve as alterações.'
+                : 'Preencha as informações do item para adicioná-lo ao catálogo.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      @if (notice()) {
+        <div class="state-notice" role="alert">{{ notice() }}</div>
+      }
+
+      @if (isEdit() && loadingItem()) {
+        <div class="state-notice" role="status">Carregando o item...</div>
+      } @else if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+          <a class="notice-link" routerLink="/catalogo">Voltar ao catálogo</a>
+        </div>
+      } @else {
+        <form class="form-card" [formGroup]="itemForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-grid">
+            <div class="field-group field-span">
+              <label for="nome">Nome do item</label>
+              <input
+                id="nome"
+                type="text"
+                formControlName="nome"
+                maxlength="100"
+                placeholder="Ex.: Shampoo Elseve Reparação Total 5 400ml"
+              />
+              @if (itemForm.controls.nome.invalid && itemForm.controls.nome.touched) {
+                <span class="field-error">Informe o nome do item.</span>
+              }
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="categoria">Categoria</label>
+                @if (isAdmin()) {
+                  <button
+                    class="quick-create-button"
+                    type="button"
+                    (click)="openQuickCreate('categoria')"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    Nova
+                  </button>
+                }
+              </div>
+              <select id="categoria" formControlName="categoriaId">
+                <option [ngValue]="null">Selecione a categoria</option>
+                @for (category of categories(); track category.id) {
+                  <option [ngValue]="category.id">{{ category.nome }}</option>
+                }
+              </select>
+              @if (itemForm.controls.categoriaId.invalid && itemForm.controls.categoriaId.touched) {
+                <span class="field-error">Selecione uma categoria.</span>
+              }
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="marca">Marca (opcional)</label>
+                @if (isAdmin()) {
+                  <button
+                    class="quick-create-button"
+                    type="button"
+                    (click)="openQuickCreate('marca')"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    Nova
+                  </button>
+                }
+              </div>
+              <select id="marca" formControlName="marcaId">
+                <option [ngValue]="null">Sem marca</option>
+                @for (brand of brands(); track brand.id) {
+                  <option [ngValue]="brand.id">{{ brand.nome }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="preco-venda">Preço de venda (R$)</label>
+              <input
+                id="preco-venda"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="precoVenda"
+                placeholder="0,00"
+              />
+              @if (itemForm.controls.precoVenda.invalid && itemForm.controls.precoVenda.touched) {
+                <span class="field-error">Informe um preço de venda maior que zero.</span>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="preco-custo">Preço de custo (R$)</label>
+              <input
+                id="preco-custo"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="precoCusto"
+                placeholder="0,00"
+              />
+              @if (itemForm.controls.precoCusto.invalid && itemForm.controls.precoCusto.touched) {
+                <span class="field-error">Informe um preço de custo maior que zero.</span>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="limite-minimo">Estoque mínimo</label>
+              <input
+                id="limite-minimo"
+                type="number"
+                min="0"
+                step="1"
+                formControlName="limiteMinimo"
+              />
+              <span class="field-hint">Usado para sinalizar estoque baixo no catálogo.</span>
+            </div>
+
+            @if (isEdit()) {
+              <div class="field-group">
+                <label>Estoque atual</label>
+                <div class="readonly-value">
+                  {{ currentQuantity() }}
+                  {{ currentQuantity() === 1 ? 'unidade' : 'unidades' }}
+                </div>
+                <span class="field-hint">O estoque é alterado apenas por movimentações.</span>
+              </div>
+            } @else {
+              <div class="field-group">
+                <label for="quantidade-inicial">Quantidade inicial</label>
+                <input
+                  id="quantidade-inicial"
+                  type="number"
+                  min="0"
+                  step="1"
+                  formControlName="quantidadeInicial"
+                />
+                <span class="field-hint">Se for maior que zero, gera uma entrada de estoque.</span>
+              </div>
+            }
+
+            <div class="field-group field-span">
+              <label for="descricao">Descrição (opcional)</label>
+              <textarea
+                id="descricao"
+                rows="3"
+                formControlName="descricao"
+                maxlength="255"
+                placeholder="Detalhes, composição ou observações do item"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="image-field">
+            <span class="image-label">Imagem do item</span>
+            <div class="image-row">
+              <div class="image-preview">
+                @if (imagePreviewUrl()) {
+                  <img [src]="imagePreviewUrl()" alt="Pré-visualização do item" />
+                } @else {
+                  <svg class="image-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 3-3L20 15" />
+                    <circle cx="9" cy="9.5" r="1.4" />
+                  </svg>
+                }
+              </div>
+              <div class="image-controls">
+                <input
+                  #imageInput
+                  id="imagem"
+                  class="file-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  (change)="onImageSelected($event)"
+                />
+                <label class="file-button" for="imagem">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 16V4m-5 5 5-5 5 5M5 20h14" />
+                  </svg>
+                  {{ uploadedImagePath() ? 'Trocar imagem' : 'Escolher imagem' }}
+                </label>
+                <span class="field-hint">PNG, JPG, WEBP ou GIF, até 5 MB.</span>
+                @if (uploadingImage()) {
+                  <span class="field-hint">Enviando imagem...</span>
+                }
+                @if (imageError()) {
+                  <span class="field-error">{{ imageError() }}</span>
+                }
+                @if (uploadedImagePath()) {
+                  <button class="remove-image" type="button" (click)="removeImage()">
+                    Remover imagem
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a class="secondary-button" routerLink="/catalogo">Cancelar</a>
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="isSubmitting() || uploadingImage()"
+            >
+              @if (isSubmitting()) {
+                {{ isEdit() ? 'Salvando...' : 'Cadastrando...' }}
+              } @else {
+                {{ isEdit() ? 'Salvar alterações' : 'Cadastrar item' }}
+              }
+            </button>
+          </div>
+        </form>
+
+        @if (isEdit()) {
+          <section class="danger-zone" aria-label="Excluir item">
+            <div class="danger-copy">
+              <strong>Excluir item</strong>
+              <p>O item será removido do catálogo e não aparecerá mais nas listagens.</p>
+            </div>
+            <button class="danger-button" type="button" (click)="requestDelete()">
+              Excluir item
+            </button>
+          </section>
+        }
+      }
+    </div>
+  </main>
+</div>
+
+<app-confirm-dialog
+  [open]="confirmDeleteOpen()"
+  title="Excluir item"
+  [message]="
+    'Tem certeza que deseja excluir “' + itemName() + '”? O item será removido do catálogo.'
+  "
+  confirmLabel="Excluir"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>
+
+@if (quickCreateKind()) {
+  <div class="dialog-overlay">
+    <button
+      class="dialog-backdrop"
+      type="button"
+      aria-label="Fechar"
+      (click)="cancelQuickCreate()"
+    ></button>
+    <div class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="quickCreateTitle()">
+      <h2>{{ quickCreateTitle() }}</h2>
+      <form [formGroup]="quickCreateForm" (ngSubmit)="submitQuickCreate()" novalidate>
+        <div class="field-group">
+          <label for="quick-create-nome">Nome</label>
+          <input
+            #quickCreateName
+            id="quick-create-nome"
+            type="text"
+            formControlName="nome"
+            maxlength="50"
+            [placeholder]="quickCreateKind() === 'marca' ? 'Ex.: Natura' : 'Ex.: Skincare'"
+          />
+          @if (quickCreateForm.controls.nome.invalid && quickCreateForm.controls.nome.touched) {
+            <span class="field-error">Informe o nome.</span>
+          }
+        </div>
+        <div class="field-group">
+          <label for="quick-create-descricao">Descrição (opcional)</label>
+          <textarea
+            id="quick-create-descricao"
+            rows="2"
+            formControlName="descricao"
+            maxlength="255"
+          ></textarea>
+        </div>
+        @if (quickCreateError()) {
+          <p class="dialog-error" role="alert">{{ quickCreateError() }}</p>
+        }
+        <div class="dialog-actions">
+          <button class="dialog-cancel" type="button" (click)="cancelQuickCreate()">
+            Cancelar
+          </button>
+          <button class="dialog-submit" type="submit" [disabled]="quickCreateSubmitting()">
+            {{ quickCreateSubmitting() ? 'Criando...' : 'Criar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

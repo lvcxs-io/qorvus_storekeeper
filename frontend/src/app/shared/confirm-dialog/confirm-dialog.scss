@@ -1,0 +1,85 @@
+:host {
+  display: contents;
+}
+
+.dialog-overlay {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: #11111199;
+  cursor: pointer;
+}
+
+.dialog {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 22px 22px 18px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 60px #00000033;
+}
+
+.dialog h2 {
+  margin: 0;
+  color: #111111;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.dialog p {
+  margin: 10px 0 0;
+  color: #525252;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.dialog-cancel,
+.dialog-confirm {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.dialog-cancel {
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #111111;
+}
+
+.dialog-cancel:hover {
+  border-color: #a3a3a3;
+  background: #f5f5f5;
+}
+
+.dialog-confirm {
+  border: 0;
+  background: #b91c1c;
+  color: #fff;
+}
+
+.dialog-confirm:hover {
+  background: #991b1b;
+}

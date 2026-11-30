@@ -1,0 +1,235 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>Relatórios</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>Relatórios</h1>
+          <p class="welcome-subtitle">
+            Acompanhe as movimentações e a situação do estoque no período escolhido.
+          </p>
+        </div>
+        <div class="report-actions">
+          <button
+            class="ghost-action"
+            type="button"
+            [disabled]="loading() || !summary()"
+            (click)="exportCsv()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />
+            </svg>
+            Exportar CSV
+          </button>
+          <button class="primary-action" type="button" (click)="printReport()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"
+              />
+            </svg>
+            Imprimir
+          </button>
+        </div>
+      </div>
+
+      <form class="filters report-filters" (submit)="$event.preventDefault(); applyPeriod()">
+        <label class="filter-field">
+          <span>Data inicial</span>
+          <input
+            type="date"
+            name="data_inicio"
+            [value]="dataInicio()"
+            (change)="onDataInicio($event)"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Data final</span>
+          <input type="date" name="data_fim" [value]="dataFim()" (change)="onDataFim($event)" />
+        </label>
+
+        <button class="primary-action filter-apply" type="submit">Aplicar período</button>
+      </form>
+
+      @if (notice()) {
+        <div class="state-notice" role="status">
+          <span>{{ notice() }}</span>
+          <button type="button" aria-label="Fechar aviso" (click)="dismissNotice()">×</button>
+        </div>
+      }
+
+      @if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="state-notice" role="status">Carregando o relatório da sua empresa...</div>
+      } @else if (summary(); as report) {
+        <section class="metric-grid" aria-label="Resumo do período">
+          <article class="metric-card">
+            <div class="metric-icon metric-icon-entry">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+            </div>
+            <div class="metric-copy">
+              <span class="metric-label">Entradas</span>
+              <strong>{{ report.entradas }}</strong>
+              <span class="metric-detail">unidades no período</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-icon metric-icon-exit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m6-6-6 6-6-6" /></svg>
+            </div>
+            <div class="metric-copy">
+              <span class="metric-label">Saídas</span>
+              <strong>{{ report.saidas }}</strong>
+              <span class="metric-detail">unidades no período</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h16M4 6h16M4 18h10" />
+              </svg>
+            </div>
+            <div class="metric-copy">
+              <span class="metric-label">Saldo</span>
+              <strong>{{ saldoLabel() }}</strong>
+              <span class="metric-detail">entradas menos saídas</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9z" />
+                <path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 21v-8.8" />
+              </svg>
+            </div>
+            <div class="metric-copy">
+              <span class="metric-label">Itens movimentados</span>
+              <strong>{{ report.itens_movimentados }}</strong>
+              <span class="metric-detail">{{ report.movimentacoes_total }} movimentações</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="insights-grid" aria-label="Detalhes do relatório">
+          <article class="panel category-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Movimentações por categoria</h2>
+                <p>{{ periodLabel() }}</p>
+              </div>
+            </div>
+
+            @if (categoryRows().length === 0) {
+              <p class="panel-empty">Nenhuma movimentação registrada no período selecionado.</p>
+            } @else {
+              <div class="table-scroll">
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Categoria</th>
+                      <th scope="col" class="number-col">Entradas</th>
+                      <th scope="col" class="number-col">Saídas</th>
+                      <th scope="col" class="number-col">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of categoryRows(); track row.categoria) {
+                      <tr>
+                        <td>{{ row.categoria }}</td>
+                        <td class="number-col">{{ row.entradas }}</td>
+                        <td class="number-col">{{ row.saidas }}</td>
+                        <td class="number-col">
+                          <strong>{{ row.total }}</strong>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </article>
+
+          <article class="panel stock-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Situação do estoque</h2>
+                <p>Valores atuais do catálogo ativo</p>
+              </div>
+              <span class="stock-count">{{ report.itens_estoque_baixo }} em falta</span>
+            </div>
+
+            <div class="stock-value">
+              <div class="stock-value-item">
+                <span>Valor a custo</span>
+                <strong>{{ formatCurrency(report.valor_estoque_custo) }}</strong>
+              </div>
+              <div class="stock-value-item">
+                <span>Valor a venda</span>
+                <strong>{{ formatCurrency(report.valor_estoque_venda) }}</strong>
+              </div>
+            </div>
+
+            <p class="stock-subheading">Itens abaixo do mínimo</p>
+            <ul class="stock-list">
+              @for (item of lowStockItems(); track item.id) {
+                <li class="stock-item">
+                  <div class="stock-item-name">
+                    <span class="stock-alert-icon" aria-hidden="true">!</span>
+                    <span class="stock-name">{{ item.nome }}</span>
+                  </div>
+                  <div class="stock-amount">
+                    <span>{{ item.quantidade }} {{ item.unit }}</span>
+                    <span class="stock-meter" aria-hidden="true"
+                      ><i [style.width.%]="item.level"></i
+                    ></span>
+                  </div>
+                </li>
+              }
+              @if (lowStockItems().length === 0) {
+                <li class="stock-empty">Nenhum item abaixo do estoque mínimo.</li>
+              }
+            </ul>
+          </article>
+        </section>
+      }
+
+    </div>
+  </main>
+</div>

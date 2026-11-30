@@ -1,0 +1,253 @@
+:host {
+  position: relative;
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-menu-trigger {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e5e5e5;
+  box-shadow: 0 0 0 1px #e5e5e5;
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.user-menu-trigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  min-width: 220px;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.user-menu-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.user-menu-header strong,
+.user-menu-header span {
+  display: block;
+}
+
+.user-menu-header strong {
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.user-menu-header span {
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.user-menu-item {
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.user-menu-item:hover {
+  background: #f5f5f5;
+}
+
+.user-menu-item-danger {
+  border-top: 1px solid #f0f0f0;
+  color: #b91c1c;
+}
+
+.profile-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.profile-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 41;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+}
+
+.profile-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile-modal-head h2 {
+  margin: 0;
+  color: #111;
+  font-size: 20px;
+}
+
+.profile-modal-head p {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.profile-close {
+  border: 0;
+  background: transparent;
+  color: #111;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.profile-section {
+  padding: 16px 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.profile-section-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.profile-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-photo-preview {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e5e5e5;
+  color: #111;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.profile-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-field {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.profile-field span {
+  display: block;
+  margin-bottom: 6px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d4d4d4;
+  border-radius: 9px;
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+}
+
+.profile-field input:focus {
+  outline: 2px solid #111;
+  outline-offset: 1px;
+}
+
+.profile-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.primary-action,
+.secondary-action {
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-action {
+  border: 0;
+  background: #111;
+  color: #fff;
+}
+
+.primary-action:disabled,
+.secondary-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary-action {
+  border: 1px solid #d4d4d4;
+  background: #fff;
+  color: #111;
+}
+
+.profile-error {
+  margin: 10px 0 0;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.profile-success {
+  margin: 10px 0 0;
+  color: #15803d;
+  font-size: 13px;
+}

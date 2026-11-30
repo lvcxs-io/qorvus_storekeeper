@@ -1,0 +1,138 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <a routerLink="/catalogo">Catálogo</a>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>Movimentar estoque</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>Movimentar estoque</h1>
+          <p class="welcome-subtitle">
+            Registre uma entrada ou saída e atualize o saldo do item.
+          </p>
+        </div>
+      </div>
+
+      @if (notice()) {
+        <div class="state-notice" role="alert">{{ notice() }}</div>
+      }
+
+      @if (loadingItem()) {
+        <div class="state-notice" role="status">Carregando o item...</div>
+      } @else if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+          <a class="notice-link" routerLink="/catalogo">Voltar ao catálogo</a>
+        </div>
+      } @else if (item(); as currentItem) {
+        <form class="form-card" [formGroup]="movementForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-grid">
+            <div class="field-group field-span">
+              <label for="item-name">Item</label>
+              <div class="readonly-value" id="item-name">{{ currentItem.nome }}</div>
+              <span class="field-hint">
+                Saldo atual: {{ currentItem.quantidade }}
+                {{ currentItem.quantidade === 1 ? 'unidade' : 'unidades' }}.
+              </span>
+            </div>
+
+            <div class="field-group">
+              <label for="tipo">Tipo de movimentação</label>
+              <select id="tipo" formControlName="tipo">
+                <option value="ENTRADA">Entrada</option>
+                <option value="SAIDA">Saída</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="quantidade">Quantidade</label>
+              <input
+                id="quantidade"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                [max]="tipo() === 'SAIDA' ? currentItem.quantidade : null"
+                formControlName="quantidade"
+                placeholder="Ex.: 12"
+                [attr.aria-invalid]="
+                  movementForm.controls.quantidade.touched &&
+                  (movementForm.controls.quantidade.invalid || movementValidationMessage())
+                    ? 'true'
+                    : null
+                "
+                aria-describedby="quantity-error"
+              />
+              @if (
+                movementForm.controls.quantidade.touched &&
+                movementForm.controls.quantidade.invalid
+              ) {
+                <span class="field-error" id="quantity-error">
+                  @if (movementForm.controls.quantidade.hasError('required')) {
+                    Informe a quantidade.
+                  } @else if (movementForm.controls.quantidade.hasError('min')) {
+                    A quantidade deve ser maior que zero.
+                  } @else {
+                    Informe uma quantidade inteira.
+                  }
+                </span>
+              } @else if (movementValidationMessage()) {
+                <span class="field-error" id="quantity-error">
+                  {{ movementValidationMessage() }}
+                </span>
+              }
+            </div>
+
+            <div class="field-group field-span">
+              <label for="projected-quantity">Saldo após a movimentação</label>
+              <div class="readonly-value" id="projected-quantity">
+                {{ projectedQuantity() }}
+                {{ projectedQuantity() === 1 ? 'unidade' : 'unidades' }}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a class="secondary-button" routerLink="/catalogo">Cancelar</a>
+            <button class="primary-button" type="submit" [disabled]="!canSubmit()">
+              @if (isSubmitting()) {
+                Registrando...
+              } @else {
+                {{ submitLabel() }}
+              }
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </main>
+</div>

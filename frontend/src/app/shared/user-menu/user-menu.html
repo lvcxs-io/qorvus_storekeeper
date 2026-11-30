@@ -1,0 +1,174 @@
+<div class="user-menu">
+  <button
+    class="user-menu-trigger"
+    type="button"
+    [attr.aria-expanded]="menuOpen()"
+    aria-haspopup="menu"
+    aria-label="Abrir menu do perfil"
+    (click)="toggleMenu()"
+  >
+    @if (avatarImage()) {
+      <img [src]="avatarImage()" alt="Foto de perfil" />
+    } @else {
+      <span>{{ avatarText() }}</span>
+    }
+  </button>
+
+  @if (menuOpen()) {
+    <div class="user-menu-dropdown" role="menu" aria-label="Menu do perfil">
+      <div class="user-menu-header">
+        <strong>{{ user()?.nome_completo ?? 'Usuário' }}</strong>
+        <span>{{ user()?.email ?? '' }}</span>
+      </div>
+      <button class="user-menu-item" type="button" role="menuitem" (click)="openEdit()">
+        Editar perfil
+      </button>
+      <button
+        class="user-menu-item user-menu-item-danger"
+        type="button"
+        role="menuitem"
+        (click)="logout()"
+      >
+        Sair
+      </button>
+    </div>
+  }
+</div>
+
+@if (editOpen()) {
+  <div class="profile-modal-backdrop" (click)="closeEdit()"></div>
+  <div class="profile-modal" role="dialog" aria-modal="true" aria-label="Editar perfil">
+    <form [formGroup]="passwordForm" (ngSubmit)="save()" novalidate>
+      <div class="profile-modal-head">
+        <div>
+          <h2>Editar perfil</h2>
+          <p>Atualize seu nome, foto de perfil e sua senha.</p>
+        </div>
+        <button class="profile-close" type="button" aria-label="Fechar" (click)="closeEdit()">
+          ×
+        </button>
+      </div>
+
+      <section class="profile-section">
+        <span class="profile-section-label">Nome de exibição</span>
+        <label class="profile-field">
+          <span>Nome completo</span>
+          <input
+            type="text"
+            formControlName="displayName"
+            autocomplete="name"
+            maxlength="100"
+          />
+        </label>
+        @if (
+          passwordForm.controls.displayName.touched && passwordForm.controls.displayName.invalid
+        ) {
+          <p class="profile-error" role="alert">Informe um nome com pelo menos 2 caracteres.</p>
+        }
+      </section>
+
+      @if (isAdmin()) {
+        <section class="profile-section">
+          <span class="profile-section-label">Foto da empresa</span>
+          <div class="profile-photo-row">
+            <span class="profile-photo-preview">
+              @if (companyLogoUrl()) {
+                <img [src]="companyLogoUrl()" alt="Logo da empresa" />
+              } @else {
+                <span>{{ companyLogoText() }}</span>
+              }
+            </span>
+            <input
+              #companyPhotoInput
+              type="file"
+              accept="image/*"
+              hidden
+              (change)="onCompanyPhotoSelected($event)"
+            />
+            <button
+              type="button"
+              class="secondary-action"
+              (click)="triggerCompanyPhotoInput()"
+              [disabled]="uploadingCompanyPhoto()"
+            >
+              {{ uploadingCompanyPhoto() ? 'Enviando...' : 'Enviar nova foto' }}
+            </button>
+          </div>
+          @if (companyPhotoError()) {
+            <p class="profile-error" role="alert">{{ companyPhotoError() }}</p>
+          }
+        </section>
+      }
+
+      <section class="profile-section">
+        <span class="profile-section-label">Foto de perfil</span>
+        <div class="profile-photo-row">
+          <span class="profile-photo-preview">
+            @if (avatarImage()) {
+              <img [src]="avatarImage()" alt="Prévia da foto de perfil" />
+            } @else {
+              <span>{{ avatarText() }}</span>
+            }
+          </span>
+          <input
+            #photoInput
+            type="file"
+            accept="image/*"
+            hidden
+            (change)="onPhotoSelected($event)"
+          />
+          <button type="button" class="secondary-action" (click)="triggerPhotoInput()" [disabled]="uploadingPhoto()">
+            {{ uploadingPhoto() ? 'Enviando...' : 'Enviar nova foto' }}
+          </button>
+        </div>
+        @if (photoError()) {
+          <p class="profile-error" role="alert">{{ photoError() }}</p>
+        }
+      </section>
+
+      <section class="profile-section">
+        <span class="profile-section-label">Alterar senha</span>
+        <label class="profile-field">
+          <span>Senha atual</span>
+          <input type="password" formControlName="senhaAtual" autocomplete="current-password" />
+        </label>
+        <label class="profile-field">
+          <span>Nova senha</span>
+          <input type="password" formControlName="novaSenha" autocomplete="new-password" />
+        </label>
+        <label class="profile-field">
+          <span>Confirmar nova senha</span>
+          <input
+            type="password"
+            formControlName="confirmarSenha"
+            autocomplete="new-password"
+          />
+        </label>
+
+        @if (passwordForm.controls.novaSenha.touched && passwordForm.controls.novaSenha.invalid) {
+          <p class="profile-error" role="alert">A nova senha deve ter pelo menos 8 caracteres.</p>
+        }
+        @if (
+          passwordForm.controls.confirmarSenha.touched &&
+          passwordForm.controls.confirmarSenha.hasError('mismatch')
+        ) {
+          <p class="profile-error" role="alert">As senhas não coincidem.</p>
+        }
+      </section>
+
+      @if (error()) {
+        <p class="profile-error" role="alert">{{ error() }}</p>
+      }
+      @if (success()) {
+        <p class="profile-success" role="status">{{ success() }}</p>
+      }
+
+      <div class="profile-modal-actions">
+        <button class="secondary-action" type="button" (click)="closeEdit()">Cancelar</button>
+        <button class="primary-action" type="submit" [disabled]="saving() || uploadingPhoto() || uploadingCompanyPhoto()">
+          {{ saving() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

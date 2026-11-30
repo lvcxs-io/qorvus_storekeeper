@@ -1,0 +1,184 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>Funcionários</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>Funcionários</h1>
+          <p class="welcome-subtitle">Gerencie os acessos da equipe à sua empresa.</p>
+        </div>
+        @if (hasEmployees()) {
+          <a class="primary-action" routerLink="/funcionarios/novo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Cadastrar novo funcionário
+          </a>
+        }
+      </div>
+
+      @if (notice()) {
+        <div class="state-notice" role="status">
+          <span>{{ notice() }}</span>
+          <button type="button" aria-label="Fechar aviso" (click)="dismissNotice()">×</button>
+        </div>
+      }
+
+      @if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="state-notice" role="status">
+          Carregando os funcionários da sua empresa...
+        </div>
+      } @else if (showEmptyState()) {
+        <section class="empty-state" aria-label="Nenhum funcionário cadastrado">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6-6.7a3.5 3.5 0 0 1 0 6.8M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"
+              />
+            </svg>
+          </span>
+          <h2>Nenhum funcionário cadastrado</h2>
+          <p>Adicione o primeiro membro da equipe para dar acesso ao sistema.</p>
+          <a class="primary-action" routerLink="/funcionarios/novo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Cadastrar novo funcionário
+          </a>
+        </section>
+      } @else if (hasEmployees()) {
+        <section class="employee-panel" aria-label="Funcionários da empresa">
+          <div class="table-scroll">
+            <table class="employee-table">
+              <thead>
+                <tr>
+                  <th scope="col">Nome</th>
+                  <th scope="col">E-mail</th>
+                  <th scope="col">Telefone</th>
+                  <th scope="col">Admissão</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="actions-col">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (employee of employees(); track employee.id) {
+                  <tr [class.row-inactive]="!employee.status_ativo">
+                    <td>
+                      <div class="employee-name">
+                        <span class="employee-avatar" aria-hidden="true">
+                          @if (employee.foto_perfil) {
+                            <img [src]="employeePhoto(employee)" alt="" />
+                          } @else {
+                            {{ employee.nome_completo.charAt(0) }}
+                          }
+                        </span>
+                        <span class="employee-full-name">{{ employee.nome_completo }}</span>
+                      </div>
+                    </td>
+                    <td>{{ employee.email }}</td>
+                    <td>{{ employee.telefone }}</td>
+                    <td>{{ formatDate(employee.data_admissao) }}</td>
+                    <td>
+                      <span
+                        class="status-badge"
+                        [class.status-active]="employee.status_ativo"
+                        [class.status-inactive]="!employee.status_ativo"
+                      >
+                        <i class="status-dot" aria-hidden="true"></i>
+                        {{ employee.status_ativo ? 'Ativo' : 'Inativo' }}
+                      </span>
+                    </td>
+                    <td class="actions-col">
+                      <div class="row-actions">
+                        <a
+                          class="row-action"
+                          [routerLink]="['/funcionarios', employee.id, 'editar']"
+                        >
+                          Editar
+                        </a>
+                        @if (employee.status_ativo) {
+                          <button
+                            class="row-action row-action-danger"
+                            type="button"
+                            (click)="requestDeactivate(employee)"
+                          >
+                            Desativar
+                          </button>
+                        } @else {
+                          <button class="row-action" type="button" (click)="reactivate(employee)">
+                            Reativar
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (totalPages() > 1) {
+            <nav class="pagination" aria-label="Paginação de funcionários">
+              <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
+                Anterior
+              </button>
+              <span>Página {{ page() }} de {{ totalPages() }}</span>
+              <button
+                type="button"
+                [disabled]="page() >= totalPages()"
+                (click)="goToPage(page() + 1)"
+              >
+                Próxima
+              </button>
+            </nav>
+          }
+        </section>
+      }
+
+    </div>
+  </main>
+</div>
+
+<app-confirm-dialog
+  [open]="pendingDeactivation() !== null"
+  title="Desativar funcionário"
+  [message]="
+    'Tem certeza que deseja desativar “' +
+    (pendingDeactivation()?.nome_completo ?? '') +
+    '”? O acesso ao sistema será bloqueado.'
+  "
+  confirmLabel="Desativar"
+  (confirmed)="confirmDeactivate()"
+  (cancelled)="cancelDeactivate()"
+/>

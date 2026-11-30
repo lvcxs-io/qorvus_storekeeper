@@ -1,0 +1,115 @@
+<aside class="sidebar" [class.sidebar-open]="mobileMenuOpen()" aria-label="Navegação principal">
+  <a class="brand" routerLink="/dashboard" aria-label="Qorvus — visão geral">
+    <span class="brand-mark">
+      <img src="/assets/qorvus-logo.png" alt="" />
+    </span>
+    <span class="brand-name">qorvus<span>.</span></span>
+  </a>
+
+  <div class="workspace-switcher">
+    <span class="workspace-avatar">
+      @if (companyPhotoUrl()) {
+        <img [src]="companyPhotoUrl()" alt="" />
+      } @else {
+        {{ companyName().charAt(0) || 'Q' }}
+      }
+    </span>
+    <span class="workspace-copy">
+      <span class="workspace-label">ESPAÇO DE TRABALHO</span>
+      <span class="workspace-name">{{ companyName() || 'Carregando empresa...' }}</span>
+    </span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+  </div>
+
+  <p class="nav-heading">MENU PRINCIPAL</p>
+  <nav class="primary-nav" aria-label="Menu principal">
+    @for (item of primaryNavigation; track item.label) {
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="nav-item-active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMobileMenu()"
+      >
+        <ng-container
+          [ngTemplateOutlet]="navItem"
+          [ngTemplateOutletContext]="{ icon: item.icon, label: item.label }"
+        />
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-spacer"></div>
+  @if (isAdmin()) {
+    <p class="nav-heading team-heading">EQUIPE</p>
+    <a
+      class="nav-item team-link"
+      routerLink="/funcionarios"
+      routerLinkActive="nav-item-active"
+      ariaCurrentWhenActive="page"
+      (click)="closeMobileMenu()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6-6.7a3.5 3.5 0 0 1 0 6.8m4 8.9v-1.5a3.5 3.5 0 0 0-2.5-3.35"
+        />
+      </svg>
+      <span>Funcionários</span>
+    </a>
+  }
+  <div class="sidebar-footer">
+    <span class="avatar avatar-small">
+      @if (userPhoto()) {
+        <img [src]="userPhoto()" alt="" />
+      } @else {
+        {{ userName().charAt(0) || 'U' }}
+      }
+    </span>
+    <span class="account-copy">
+      <strong>{{ userName() || 'Usuário' }}</strong>
+      <span>{{ userRole() }}</span>
+    </span>
+    <button class="sign-out" type="button" aria-label="Sair" (click)="requestLogout()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+      </svg>
+    </button>
+  </div>
+</aside>
+
+@if (mobileMenuOpen()) {
+  <button
+    class="mobile-scrim"
+    type="button"
+    aria-label="Fechar menu"
+    (click)="closeMobileMenu()"
+  ></button>
+}
+
+<ng-template #navItem let-icon="icon" let-label="label">
+  @switch (icon) {
+    @case ('home') {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.4h-4.6V21H4.5a1 1 0 0 1-1-1z" />
+      </svg>
+    }
+    @case ('box') {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9z" />
+        <path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 21v-8.8M8 5.1l8.4 4.7" />
+      </svg>
+    }
+    @case ('history') {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v5h5M12 7v5l3.5 2" />
+      </svg>
+    }
+    @case ('chart') {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 19V5m0 14h16M7.5 15l4-4 3 2 5-6" />
+        <path d="M16.5 7H20v3.5" />
+      </svg>
+    }
+  }
+  <span>{{ label }}</span>
+</ng-template>

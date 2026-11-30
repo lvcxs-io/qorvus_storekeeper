@@ -1,0 +1,22 @@
+@if (open()) {
+  <div class="dialog-overlay">
+    <button
+      class="dialog-backdrop"
+      type="button"
+      aria-label="Fechar"
+      (click)="cancelled.emit()"
+    ></button>
+    <div class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="title()">
+      <h2>{{ title() }}</h2>
+      <p>{{ message() }}</p>
+      <div class="dialog-actions">
+        <button class="dialog-cancel" type="button" (click)="cancelled.emit()">
+          {{ cancelLabel() }}
+        </button>
+        <button class="dialog-confirm" type="button" (click)="confirmed.emit()">
+          {{ confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

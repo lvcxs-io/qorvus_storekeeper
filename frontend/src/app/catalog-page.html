@@ -1,0 +1,235 @@
+<div class="dashboard-shell">
+  <app-sidebar
+    #sidebar
+    [companyName]="company()?.nome_empresa ?? ''"
+    [companyPhoto]="company()?.foto_perfil ?? ''"
+    [userName]="user()?.nome_completo ?? ''"
+    [userRole]="user()?.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Funcionário'"
+    (logoutRequested)="logout()"
+  />
+
+  <main class="main-content">
+    <header class="topbar">
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="sidebar.mobileMenuOpen()"
+        (click)="sidebar.toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="breadcrumb">
+        <span>{{ company()?.nome_empresa ?? 'Empresa' }}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+        <strong>Catálogo</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-date">{{ todayLabel }}</span>
+        <app-notification-menu />
+        <app-user-menu />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="welcome-row">
+        <div>
+          <h1>Catálogo</h1>
+          <p class="welcome-subtitle">
+            Consulte os itens, os valores e a quantidade disponível em estoque.
+          </p>
+        </div>
+        @if (isAdmin()) {
+          <button class="primary-action" type="button" routerLink="/catalogo/novo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Cadastrar item
+          </button>
+        }
+      </div>
+
+      @if (notice()) {
+        <div class="state-notice" role="status">
+          <span>{{ notice() }}</span>
+          <button type="button" aria-label="Fechar aviso" (click)="dismissNotice()">×</button>
+        </div>
+      }
+
+      @if (loadError()) {
+        <div class="state-notice" role="alert">
+          <span>{{ loadError() }}</span>
+        </div>
+      }
+
+      <form class="filters" (submit)="$event.preventDefault()">
+        <label class="filter-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35" />
+          </svg>
+          <input
+            type="search"
+            name="busca"
+            placeholder="Buscar item por nome"
+            [value]="search()"
+            (input)="onSearchInput($event)"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Categoria</span>
+          <select name="categoria" [value]="categoryId() ?? ''" (change)="onCategoryChange($event)">
+            <option value="">Todas as categorias</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.nome }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Preço mín.</span>
+          <input
+            type="number"
+            name="preco_min"
+            min="0"
+            step="0.01"
+            placeholder="R$ 0,00"
+            [value]="priceMin() ?? ''"
+            (change)="onPriceMin($event)"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Preço máx.</span>
+          <input
+            type="number"
+            name="preco_max"
+            min="0"
+            step="0.01"
+            placeholder="R$ 0,00"
+            [value]="priceMax() ?? ''"
+            (change)="onPriceMax($event)"
+          />
+        </label>
+
+        <button
+          class="filter-toggle"
+          type="button"
+          [class.filter-toggle-active]="lowStockOnly()"
+          [attr.aria-pressed]="lowStockOnly()"
+          (click)="toggleLowStock()"
+        >
+          Estoque baixo
+        </button>
+        <button class="filter-clear" type="button" (click)="clearFilters()">Limpar filtros</button>
+      </form>
+
+      <p class="results-label" role="status">{{ resultsLabel() }}</p>
+
+      @if (loading()) {
+        <div class="state-notice" role="status">Carregando o catálogo da sua empresa...</div>
+      }
+
+      @if (!loading() && items().length === 0) {
+        <div class="catalog-empty">
+          <span class="catalog-empty-icon" aria-hidden="true">◻</span>
+          <p>Nenhum item encontrado com os filtros selecionados.</p>
+          <button type="button" (click)="clearFilters()">Limpar filtros</button>
+        </div>
+      }
+
+      <section class="catalog-grid" aria-label="Itens do catálogo">
+        @for (item of items(); track item.id) {
+          <article
+            class="item-card"
+            [class.item-card-low]="level(item) === 'low'"
+            [class.item-card-medium]="level(item) === 'medium'"
+            [class.item-card-high]="level(item) === 'high'"
+          >
+            <div class="item-media">
+              @if (showImage(item)) {
+                <img
+                  [src]="imageUrl(item)"
+                  [alt]="item.nome"
+                  loading="lazy"
+                  (error)="onImageError(item.id)"
+                />
+              } @else {
+                <span class="item-placeholder" aria-hidden="true">
+                  {{ item.nome.charAt(0) }}
+                </span>
+              }
+              <span class="item-stock">{{ item.quantidade }} un.</span>
+            </div>
+
+            <div class="item-body">
+              <span class="item-category">{{ item.categoria_nome ?? 'Sem categoria' }}</span>
+              <h3 class="item-name">{{ item.nome }}</h3>
+              <strong class="item-price">{{ formatCurrency(item.preco_venda) }}</strong>
+
+              <span
+                class="item-status"
+                [class.status-low]="level(item) === 'low'"
+                [class.status-medium]="level(item) === 'medium'"
+                [class.status-high]="level(item) === 'high'"
+              >
+                <i class="status-dot" aria-hidden="true"></i>
+                {{ statusLabel(item) }}
+              </span>
+
+              <p class="item-quantity">
+                {{ item.quantidade }}
+                {{ item.quantidade === 1 ? 'unidade' : 'unidades' }} em estoque
+                <span aria-hidden="true">·</span>
+                mínimo {{ item.limite_minimo }}
+              </p>
+
+              <div class="item-actions">
+                <a [routerLink]="['/catalogo', item.id, 'movimentar']">Movimentar</a>
+                @if (isAdmin()) {
+                  <a [routerLink]="['/catalogo', item.id, 'editar']">Editar</a>
+                  <button
+                    class="item-action-delete"
+                    type="button"
+                    [attr.aria-label]="'Excluir ' + item.nome"
+                    (click)="requestDelete(item)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v6m4-6v6" />
+                    </svg>
+                  </button>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+
+      @if (totalPages() > 1) {
+        <nav class="pagination" aria-label="Paginação do catálogo">
+          <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
+            Anterior
+          </button>
+          <span>Página {{ page() }} de {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">
+            Próxima
+          </button>
+        </nav>
+      }
+
+    </div>
+  </main>
+</div>
+
+<app-confirm-dialog
+  [open]="pendingDeletion() !== null"
+  title="Excluir item"
+  [message]="
+    'Tem certeza que deseja excluir “' +
+    (pendingDeletion()?.nome ?? '') +
+    '”? O item será removido do catálogo.'
+  "
+  confirmLabel="Excluir"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>
